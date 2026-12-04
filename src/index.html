@@ -10,19 +10,19 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <button class="brand" id="homeButton" aria-label="返回年度首页">
+      <button class="brand" id="homeButton" type="button" aria-label="返回年度首页">
         <img class="brand-mark" src="../Angelina/Icons/app.ico" alt="Angelina Note">
         <span><b>Angelina</b><small>NOTE ARCHIVE</small></span>
       </button>
       <nav class="side-nav" aria-label="主导航">
-        <button class="nav-item active" data-view="home" title="年度书架"><i data-lucide="layout-grid"></i><span>年度书架</span></button>
-        <button class="nav-item" data-view="today" title="今天"><i data-lucide="calendar-heart"></i><span>今天</span></button>
-        <button class="nav-item" data-view="memos" title="备忘录"><i data-lucide="clipboard-list"></i><span>备忘录</span></button>
-        <button class="nav-item" data-view="search" title="全文搜索"><i data-lucide="search"></i><span>全文搜索</span></button>
-        <button class="nav-item" data-view="favorites" title="我的收藏"><i data-lucide="star"></i><span>我的收藏</span></button>
-        <button class="nav-item" data-view="stats" title="年度统计"><i data-lucide="chart-no-axes-column-increasing"></i><span>年度统计</span></button>
-        <button class="nav-item" data-view="trash" title="回收站"><i data-lucide="trash-2"></i><span>回收站</span></button>
-        <button class="nav-item" data-view="settings" title="设置"><i data-lucide="settings-2"></i><span>设置</span></button>
+        <button class="nav-item active" type="button" data-view="home" title="年度书架"><i data-lucide="layout-grid"></i><span>年度书架</span></button>
+        <button class="nav-item" type="button" data-view="today" title="今天"><i data-lucide="calendar-heart"></i><span>今天</span></button>
+        <button class="nav-item" type="button" data-view="memos" title="备忘录"><i data-lucide="clipboard-list"></i><span>备忘录</span></button>
+        <button class="nav-item" type="button" data-view="search" title="全文搜索"><i data-lucide="search"></i><span>全文搜索</span></button>
+        <button class="nav-item" type="button" data-view="favorites" title="我的收藏"><i data-lucide="star"></i><span>我的收藏</span></button>
+        <button class="nav-item" type="button" data-view="stats" title="年度统计"><i data-lucide="chart-no-axes-column-increasing"></i><span>年度统计</span></button>
+        <button class="nav-item" type="button" data-view="trash" title="回收站"><i data-lucide="trash-2"></i><span>回收站</span></button>
+        <button class="nav-item" type="button" data-view="settings" title="设置"><i data-lucide="settings-2"></i><span>设置</span></button>
       </nav>
       <div class="sidebar-art">
         <img src="../Angelina/PNG/看书.png" alt="正在看书的 Angelina">
@@ -31,7 +31,7 @@
       <div class="sidebar-bottom">
         <span id="appVersion" class="app-version" title="Angelina Note version"></span>
         <div class="sidebar-footer"><span class="status-dot"></span><span id="saveStatus">所有内容已保存</span></div>
-        <button id="sidebarCollapse" class="sidebar-collapse" title="收起侧栏" aria-label="收起侧栏"><i data-lucide="panel-left-close"></i></button>
+        <button id="sidebarCollapse" class="sidebar-collapse" type="button" title="收起侧栏" aria-label="收起侧栏"><i data-lucide="panel-left-close"></i></button>
       </div>
     </aside>
 
@@ -39,9 +39,9 @@
       <div class="titlebar" id="titlebar">
         <div class="titlebar-drag" id="titlebarDrag" aria-hidden="true"></div>
         <div class="titlebar-controls">
-          <button class="titlebar-button" id="minimizeButton" title="最小化" aria-label="最小化"><i data-lucide="minus"></i></button>
-          <button class="titlebar-button" id="maximizeButton" title="最大化" aria-label="最大化"><i data-lucide="square"></i></button>
-          <button class="titlebar-button titlebar-close" id="closeButton" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button>
+          <button class="titlebar-button" id="minimizeButton" type="button" title="最小化" aria-label="最小化"><i data-lucide="minus"></i></button>
+          <button class="titlebar-button" id="maximizeButton" type="button" title="最大化" aria-label="最大化"><i data-lucide="square"></i></button>
+          <button class="titlebar-button titlebar-close" id="closeButton" type="button" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button>
         </div>
       </div>
       <section id="homeView" class="view active">
@@ -58,7 +58,7 @@
         <img class="page-decoration memo-decoration" src="../Angelina/UI素材/27.png" alt="">
         <header class="page-header">
           <div><p class="eyebrow">QUICK MEMOS</p><h1>备忘录</h1><p class="page-description">不挑日子的随手速记，把待办与灵感都留在这里。</p></div>
-          <button id="addMemoButton" class="primary-button"><i data-lucide="plus"></i><span>新建备忘</span></button>
+          <button id="addMemoButton" class="primary-button" type="button"><i data-lucide="plus"></i><span>新建备忘</span></button>
         </header>
         <form id="memoSearchForm" class="search-bar memo-search-bar">
           <i data-lucide="search"></i>
@@ -86,7 +86,7 @@
       </section>
 
       <section id="favoritesView" class="view archive-view">
-        <header class="page-header"><div><p class="eyebrow">FAVORITE DAYS</p><h1>我的收藏</h1><p class="page-description">集中翻阅被星标收藏的日子。</p></div><button id="refreshFavorites" class="icon-button large" title="刷新收藏"><i data-lucide="refresh-cw"></i></button></header>
+        <header class="page-header"><div><p class="eyebrow">FAVORITE DAYS</p><h1>我的收藏</h1><p class="page-description">集中翻阅被星标收藏的日子。</p></div><button id="refreshFavorites" class="icon-button large" type="button" title="刷新收藏" aria-label="刷新收藏"><i data-lucide="refresh-cw"></i></button></header>
         <div class="journal-heading"><div><p class="eyebrow">SAVED MEMORIES</p><h2>收藏日志</h2></div><span id="favoriteResultCount"></span></div>
         <div id="favoriteResults" class="journal-stream archive-results"></div>
       </section>
@@ -98,14 +98,14 @@
       </section>
 
       <section id="trashView" class="view archive-view">
-        <header class="page-header"><div><p class="eyebrow">RECYCLE BIN</p><h1>回收站</h1><p class="page-description">已删除日志会保留 30 天，之后自动永久删除。</p></div><button id="refreshTrash" class="icon-button large" title="刷新回收站"><i data-lucide="refresh-cw"></i></button></header>
+        <header class="page-header"><div><p class="eyebrow">RECYCLE BIN</p><h1>回收站</h1><p class="page-description">已删除日志会保留 30 天，之后自动永久删除。</p></div><button id="refreshTrash" class="icon-button large" type="button" title="刷新回收站" aria-label="刷新回收站"><i data-lucide="refresh-cw"></i></button></header>
         <div class="journal-heading"><div><p class="eyebrow">RECENTLY DELETED</p><h2>已删除日志</h2></div><span id="trashResultCount"></span></div>
         <div id="trashResults" class="journal-stream archive-results"></div>
       </section>
 
       <section id="yearCoverView" class="view year-cover-view">
-        <button id="coverBackButton" class="cover-back icon-button large" title="返回年度书架"><i data-lucide="arrow-left"></i></button>
-        <button id="yearCoverSurface" class="year-cover-surface" aria-label="打开年度月份">
+        <button id="coverBackButton" class="cover-back icon-button large" type="button" title="返回年度书架" aria-label="返回年度书架"><i data-lucide="arrow-left"></i></button>
+        <button id="yearCoverSurface" class="year-cover-surface" type="button" aria-label="打开年度月份">
           <span class="cover-sun"></span>
           <span class="cover-star cover-star-one">✦</span>
           <span class="cover-star cover-star-two">✧</span>
@@ -121,13 +121,13 @@
         <img class="page-decoration overview-decoration" src="../Angelina/UI素材/23.png" alt="">
         <img class="page-decoration overview-rabbit-decoration" src="../Angelina/UI素材/17.png" alt="">
         <header class="year-header overview-header">
-          <button id="overviewBackButton" class="icon-button large" title="返回年度书架"><i data-lucide="arrow-left"></i></button>
+          <button id="overviewBackButton" class="icon-button large" type="button" title="返回年度书架" aria-label="返回年度书架"><i data-lucide="arrow-left"></i></button>
           <div class="year-heading">
             <p id="overviewKicker" class="eyebrow"></p>
             <h1 id="overviewYearTitle"></h1>
             <div class="year-subline"><p id="overviewYearSubtitle"></p><span><strong id="overviewWrittenDays">0</strong> 已记录</span></div>
           </div>
-          <button id="overviewEditYear" class="secondary-button"><i data-lucide="pencil"></i><span>编辑标题</span></button>
+          <button id="overviewEditYear" class="secondary-button" type="button"><i data-lucide="pencil"></i><span>编辑标题</span></button>
         </header>
         <div class="overview-controls">
           <div><p class="control-label">选择月份</p><div id="overviewMonthFilters" class="overview-months"></div></div>
@@ -140,13 +140,13 @@
       <section id="yearView" class="view">
         <img class="page-decoration calendar-decoration" src="../Angelina/UI素材/20.png" alt="">
         <header class="year-header">
-          <button id="backToYears" class="icon-button large" title="返回年度日志"><i data-lucide="arrow-left"></i></button>
+          <button id="backToYears" class="icon-button large" type="button" title="返回年度日志" aria-label="返回年度日志"><i data-lucide="arrow-left"></i></button>
           <div class="year-heading">
             <p id="yearKicker" class="eyebrow">2026 · ANNUAL NOTES</p>
             <h1 id="yearTitle"></h1>
             <div class="year-subline"><p id="yearSubtitle"></p><span><strong id="writtenDays">0</strong> 已记录</span></div>
           </div>
-          <button id="editYearButton" class="secondary-button"><i data-lucide="pencil"></i><span>编辑标题</span></button>
+          <button id="editYearButton" class="secondary-button" type="button"><i data-lucide="pencil"></i><span>编辑标题</span></button>
         </header>
         <div class="calendar-toolbar">
           <div id="monthTabs" class="month-tabs"></div>
@@ -157,21 +157,22 @@
 
       <section id="editorView" class="view editor-view">
         <header class="editor-header">
-          <button id="backToYear" class="icon-button large" title="返回日历"><i data-lucide="arrow-left"></i></button>
+          <button id="backToYear" class="icon-button large" type="button" title="返回日历" aria-label="返回日历"><i data-lucide="arrow-left"></i></button>
           <div><p id="editorYear" class="eyebrow"></p><h1 id="editorDate"></h1></div>
           <div class="editor-actions">
-            <span id="editorSaveHint">已保存</span>
-            <button id="favoriteNoteButton" class="icon-button favorite-button" title="收藏这篇日志" aria-label="收藏这篇日志"><i data-lucide="star"></i></button>
-            <button id="editNoteButton" class="primary-button"><i data-lucide="pencil"></i><span>编辑</span></button>
-            <button id="saveButton" class="primary-button"><i data-lucide="save"></i><span>保存</span></button>
+            <span id="editorSaveHint" class="editor-save-hint">已保存</span>
+            <button id="favoriteNoteButton" class="icon-button favorite-button" type="button" title="收藏这篇日志" aria-label="收藏这篇日志"><i data-lucide="star"></i></button>
+            <button id="editNoteButton" class="primary-button" type="button"><i data-lucide="pencil"></i><span>编辑</span></button>
+            <button id="saveButton" class="primary-button" type="button"><i data-lucide="save"></i><span>保存</span></button>
             <div class="editor-more-actions">
-              <div id="moreActionsMenu" class="more-actions-menu">
-                <button id="exportNotePdfButton" class="secondary-button"><i data-lucide="file-down"></i><span>导出 PDF</span></button>
-                <button id="noteHistoryButton" class="secondary-button"><i data-lucide="history"></i><span>写作历史</span></button>
-                <button id="exitEditButton" class="secondary-button"><i data-lucide="book-open"></i><span>退出编辑</span></button>
-                <button id="deleteNoteButton" class="danger-button"><i data-lucide="trash-2"></i><span>删除日志</span></button>
+              <div id="moreActionsMenu" class="more-actions-menu" role="menu" aria-label="更多日志操作">
+                <button id="exportNotePdfButton" class="ghost-button btn-sm" type="button" role="menuitem"><i data-lucide="file-down"></i><span>导出 PDF</span></button>
+                <button id="noteHistoryButton" class="ghost-button btn-sm" type="button" role="menuitem"><i data-lucide="history"></i><span>写作历史</span></button>
+                <button id="exitEditButton" class="ghost-button btn-sm" type="button" role="menuitem"><i data-lucide="book-open"></i><span>退出编辑</span></button>
+                <span class="menu-divider" role="separator"></span>
+                <button id="deleteNoteButton" class="danger-button btn-sm" type="button" role="menuitem"><i data-lucide="trash-2"></i><span>删除日志</span></button>
               </div>
-              <button id="moreActionsButton" class="icon-button" title="更多操作" aria-label="更多操作"><i data-lucide="more-vertical"></i></button>
+              <button id="moreActionsButton" class="icon-button" type="button" title="更多操作" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false" aria-controls="moreActionsMenu"><i data-lucide="more-vertical"></i></button>
             </div>
           </div>
         </header>
@@ -200,16 +201,16 @@
               </optgroup>
             </select></div>
             <input id="noteTitle" class="note-title" placeholder="给今天起个标题……" maxlength="80">
-            <div class="format-toolbar" aria-label="文字格式">
-              <button data-command="bold" title="加粗"><i data-lucide="bold"></i></button>
-              <button data-command="italic" title="斜体"><i data-lucide="italic"></i></button>
-              <button data-command="underline" title="下划线"><i data-lucide="underline"></i></button>
-              <span class="toolbar-divider"></span>
-              <button data-command="insertUnorderedList" title="无序列表"><i data-lucide="list"></i></button>
-              <button data-command="formatBlock" data-value="blockquote" title="引用"><i data-lucide="quote"></i></button>
-              <button id="insertNoteImage" type="button" title="插入图片"><i data-lucide="image-plus"></i></button>
+            <div class="format-toolbar" role="toolbar" aria-label="文字格式">
+              <button type="button" data-command="bold" title="加粗" aria-label="加粗"><i data-lucide="bold"></i></button>
+              <button type="button" data-command="italic" title="斜体" aria-label="斜体"><i data-lucide="italic"></i></button>
+              <button type="button" data-command="underline" title="下划线" aria-label="下划线"><i data-lucide="underline"></i></button>
+              <span class="toolbar-divider" aria-hidden="true"></span>
+              <button type="button" data-command="insertUnorderedList" title="无序列表" aria-label="无序列表"><i data-lucide="list"></i></button>
+              <button type="button" data-command="formatBlock" data-value="blockquote" title="引用" aria-label="引用"><i data-lucide="quote"></i></button>
+              <button id="insertNoteImage" type="button" title="插入图片" aria-label="插入图片"><i data-lucide="image-plus"></i></button>
               <button id="deleteNoteImage" type="button" title="删除选中图片" aria-label="删除选中图片"><i data-lucide="image-minus"></i></button>
-              <button id="insertNoteLink" type="button" title="关联日志"><i data-lucide="link-2"></i></button>
+              <button id="insertNoteLink" type="button" title="关联日志" aria-label="关联日志"><i data-lucide="link-2"></i></button>
               <select id="fontSelect" aria-label="字体"><option value="">默认字体</option><option value="mixed">中英混排</option><option value="serif">中英衬线</option><option value="handwritten">中英手写</option><option value="monospace">中英等宽</option></select>
               <select id="editorFontSize" aria-label="所选文字字号"><option value="">字号</option><option value="12">12 px</option><option value="14">14 px</option><option value="16">16 px</option><option value="18">18 px</option><option value="20">20 px</option><option value="24">24 px</option><option value="28">28 px</option><option value="32">32 px</option></select>
             </div>
@@ -219,16 +220,16 @@
             </div>
           </article>
           <aside class="sticker-panel">
-            <div class="panel-heading"><div><p class="eyebrow">STICKER BOX</p><h2>贴纸收藏盒</h2></div><div class="sticker-heading-actions"><button id="stickerModeButton" class="icon-button" title="开启贴纸模式" aria-label="开启贴纸模式" aria-pressed="false"><i data-lucide="mouse-pointer-2"></i></button><button id="randomSticker" class="icon-button" title="随机贴一张"><i data-lucide="shuffle"></i></button></div></div>
+            <div class="panel-heading"><div><p class="eyebrow">STICKER BOX</p><h2>贴纸收藏盒</h2></div><div class="sticker-heading-actions"><button id="stickerModeButton" class="icon-button" type="button" title="开启贴纸模式" aria-label="开启贴纸模式" aria-pressed="false"><i data-lucide="mouse-pointer-2"></i></button><button id="randomSticker" class="icon-button" type="button" title="随机贴一张" aria-label="随机贴一张"><i data-lucide="shuffle"></i></button></div></div>
             <p class="panel-note">拖拽贴纸到正文定位，放下后可旋转、缩放或删除。</p>
             <div id="stickerLibrary" class="sticker-library"></div>
             <div id="stickerControls" class="sticker-controls disabled">
               <label>旋转 <output id="rotateStickerValue">0°</output><input id="rotateSticker" type="range" min="0" max="360" value="0"></label>
               <label>大小 <output id="scaleStickerValue">120 px</output><input id="scaleSticker" type="range" min="60" max="180" value="100"></label>
               <label>透明度 <output id="opacityStickerValue">100%</output><input id="opacitySticker" type="range" min="10" max="100" value="100"></label>
-              <button id="deleteSticker" class="danger-button"><i data-lucide="trash-2"></i><span>移除贴纸</span></button>
+              <button id="deleteSticker" class="danger-button btn-sm" type="button"><i data-lucide="trash-2"></i><span>移除贴纸</span></button>
             </div>
-            <div class="tag-editor"><div class="section-label"><span>选择已有标签</span><button id="editorAddTag" class="icon-button" title="新建标签"><i data-lucide="plus"></i></button></div><div id="noteTags" class="note-tags"></div></div>
+            <div class="tag-editor"><div class="section-label"><span>选择已有标签</span><button id="editorAddTag" class="icon-button" type="button" title="新建标签" aria-label="新建标签"><i data-lucide="plus"></i></button></div><div id="noteTags" class="note-tags"></div></div>
           </aside>
         </div>
       </section>
@@ -245,7 +246,7 @@
           <div class="setting-row">
             <div>
               <strong>软件更新</strong>
-              <p>连接GitHub检测新版本，下载后一键重启安装</p>
+              <p>连接 GitHub 检测新版本，下载后一键重启安装</p>
               <small id="updateStatusText">当前已是最新版本</small>
             </div>
             <div class="setting-actions">
@@ -259,7 +260,7 @@
 
           <div class="setting-row"><div><strong>数据备份与恢复</strong><p>将所有年度、日志、标签、收藏和贴纸导出为 JSON。</p><small id="backupStatus" class="setting-status"></small></div><div class="setting-actions"><button id="exportDataButton" type="button" class="secondary-button"><i data-lucide="download"></i><span>导出备份</span></button><button id="importDataButton" type="button" class="secondary-button"><i data-lucide="upload"></i><span>恢复备份</span></button></div></div>
           <div class="setting-row"><div><strong>页面主题</strong><p>选择应用的主色与强调色组合。</p></div><div id="themeSetting" class="theme-options"><button type="button" data-theme="blue" class="theme-swatch blue" title="经典蓝" aria-label="经典蓝主题"></button><button type="button" data-theme="forest" class="theme-swatch forest" title="森林绿" aria-label="森林绿主题"></button><button type="button" data-theme="coral" class="theme-swatch coral" title="珊瑚红" aria-label="珊瑚红主题"></button></div></div>
-          <div class="setting-row"><div><strong>页面字体</strong><p>每种预设会自动搭配西文字体与中文字体，也可以添加字体文件。</p></div><div class="font-setting-actions"><select id="appFontSetting" class="setting-select"><option value="interfaceHandwritten">手写界面（默认）</option><option value="mixed">中英混排</option><option value="system">系统默认</option><option value="serif">中英衬线</option><option value="rounded">中英圆润</option><option value="handwritten">中英手写</option><option value="monospace">中英等宽</option></select><button id="addFontButton" type="button" class="icon-button" title="添加字体文件"><i data-lucide="plus"></i></button></div></div>
+          <div class="setting-row"><div><strong>页面字体</strong><p>每种预设会自动搭配西文字体与中文字体，也可以添加字体文件。</p></div><div class="font-setting-actions"><select id="appFontSetting" class="setting-select" aria-label="选择页面字体"><option value="interfaceHandwritten">手账分层（默认）</option><option value="mixed">中英混排</option><option value="system">系统默认</option><option value="serif">中英衬线</option><option value="rounded">中英圆润</option><option value="handwritten">中英手写</option><option value="monospace">中英等宽</option></select><button id="addFontButton" type="button" class="icon-button large" title="添加字体文件" aria-label="添加字体文件"><i data-lucide="plus"></i></button></div></div>
           <div class="setting-row"><div><strong>自动保存</strong><p>停止输入后自动保存当天内容。</p></div><label class="switch"><input id="autoSaveSetting" type="checkbox"><span></span></label></div>
           <div class="setting-row"><div><strong>紧凑日历</strong><p>缩小日期单元，单屏显示更多内容。</p></div><label class="switch"><input id="compactCalendarSetting" type="checkbox"><span></span></label></div>
           <div class="setting-row"><div><strong>正文字号</strong><p>调整每日笔记正文的显示大小。</p></div><div class="range-setting"><input id="fontSizeSetting" type="range" min="14" max="22" step="1"><output id="fontSizeValue">16 px</output></div></div>
@@ -272,7 +273,7 @@
 
   <dialog id="yearDialog">
     <form method="dialog" id="yearForm">
-      <div class="dialog-head"><div><p class="eyebrow">CUSTOMIZE YEAR</p><h2>编辑年度封面</h2></div><button type="button" data-close-dialog="yearDialog" class="icon-button" title="关闭"><i data-lucide="x"></i></button></div>
+      <div class="dialog-head"><div><p class="eyebrow">CUSTOMIZE YEAR</p><h2>编辑年度封面</h2></div><button type="button" data-close-dialog="yearDialog" class="icon-button ghost-button" title="关闭" aria-label="关闭弹窗"><i data-lucide="x"></i></button></div>
       <input id="yearInput" type="hidden">
       <label>年度标题<input id="yearTitleInput" maxlength="40" placeholder="例如：一往无前"></label>
       <label>副标题<input id="yearSubtitleInput" maxlength="80" placeholder="例如：我的成长与远行"></label>
@@ -290,7 +291,7 @@
 
   <dialog id="tagDialog">
     <form method="dialog" id="tagForm">
-      <div class="dialog-head"><div><p class="eyebrow">NEW TAG</p><h2>新建标签</h2></div><button type="button" data-close-dialog="tagDialog" class="icon-button" title="关闭"><i data-lucide="x"></i></button></div>
+      <div class="dialog-head"><div><p class="eyebrow">NEW TAG</p><h2>新建标签</h2></div><button type="button" data-close-dialog="tagDialog" class="icon-button ghost-button" title="关闭" aria-label="关闭弹窗"><i data-lucide="x"></i></button></div>
       <label>标签名称<input id="tagNameInput" maxlength="16" placeholder="工作、旅行、灵感……" required></label>
       <label>标签颜色<div class="color-options" id="tagColors"></div></label>
       <div class="dialog-actions"><button type="button" data-close-dialog="tagDialog" class="secondary-button">取消</button><button id="confirmTag" type="submit" class="primary-button">创建标签</button></div>
@@ -299,7 +300,7 @@
 
   <dialog id="memoDialog">
     <form method="dialog" id="memoForm">
-      <div class="dialog-head"><div><p class="eyebrow">QUICK MEMO</p><h2 id="memoDialogTitle">新建备忘</h2></div><button type="button" data-close-dialog="memoDialog" class="icon-button" title="关闭"><i data-lucide="x"></i></button></div>
+      <div class="dialog-head"><div><p class="eyebrow">QUICK MEMO</p><h2 id="memoDialogTitle">新建备忘</h2></div><button type="button" data-close-dialog="memoDialog" class="icon-button ghost-button" title="关闭" aria-label="关闭弹窗"><i data-lucide="x"></i></button></div>
       <input id="memoId" type="hidden">
       <label>标题<input id="memoTitleInput" maxlength="80" placeholder="给这条备忘起个名字……"></label>
       <label>内容<textarea id="memoContentInput" rows="6" placeholder="写下待办、灵感或任何想记住的事……"></textarea></label>
@@ -314,22 +315,24 @@
 
   <dialog id="confirmDialog" class="confirm-dialog">
     <form method="dialog" id="confirmForm">
-      <div class="dialog-head"><div><p id="confirmKicker" class="eyebrow">PLEASE CONFIRM</p><h2 id="confirmTitle">确认操作</h2></div><button id="confirmCloseButton" type="button" class="icon-button" title="关闭"><i data-lucide="x"></i></button></div>
+      <div class="dialog-head"><div><p id="confirmKicker" class="eyebrow">PLEASE CONFIRM</p><h2 id="confirmTitle">确认操作</h2></div><button id="confirmCloseButton" type="button" class="icon-button ghost-button" title="关闭" aria-label="关闭弹窗"><i data-lucide="x"></i></button></div>
       <p id="confirmMessage" class="confirm-message"></p>
       <div class="dialog-actions"><button id="confirmCancelButton" type="button" class="secondary-button">取消</button><button id="confirmAcceptButton" type="button" class="danger-button">确定</button></div>
     </form>
   </dialog>
   <dialog id="noteLinkDialog" class="note-link-dialog">
     <form method="dialog" id="noteLinkForm">
-      <div class="dialog-head"><div><p class="eyebrow">LINK A NOTE</p><h2>关联日志</h2></div><button type="button" data-close-dialog="noteLinkDialog" class="icon-button" title="关闭"><i data-lucide="x"></i></button></div>
+      <div class="dialog-head"><div><p class="eyebrow">LINK A NOTE</p><h2>关联日志</h2></div><button type="button" data-close-dialog="noteLinkDialog" class="icon-button ghost-button" title="关闭" aria-label="关闭弹窗"><i data-lucide="x"></i></button></div>
       <label>按标题查找<input id="noteLinkSearch" type="search" placeholder="输入日志标题筛选" autocomplete="off"></label>
       <div id="noteLinkResults" class="note-link-results"></div>
       <div class="dialog-actions"><button type="button" data-close-dialog="noteLinkDialog" class="secondary-button">取消</button></div>
     </form>
   </dialog>
   <dialog id="historyDialog" class="note-link-dialog">
-    <form method="dialog"><div class="dialog-head"><div><p class="eyebrow">WRITING HISTORY</p><h2>写作历史</h2></div><button type="button" data-close-dialog="historyDialog" class="icon-button" title="关闭"><i data-lucide="x"></i></button></div><div id="historyResults" class="note-link-results"></div><div class="dialog-actions"><button type="button" data-close-dialog="historyDialog" class="secondary-button">关闭</button></div></form>
+    <form method="dialog"><div class="dialog-head"><div><p class="eyebrow">WRITING HISTORY</p><h2>写作历史</h2></div><button type="button" data-close-dialog="historyDialog" class="icon-button ghost-button" title="关闭" aria-label="关闭弹窗"><i data-lucide="x"></i></button></div><div id="historyResults" class="note-link-results"></div><div class="dialog-actions"><button type="button" data-close-dialog="historyDialog" class="secondary-button">关闭</button></div></form>
   </dialog>
+
+  <div id="toastRegion" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="../node_modules/lucide/dist/umd/lucide.js"></script>
   <script src="app.js"></script>

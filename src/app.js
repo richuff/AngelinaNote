@@ -64,11 +64,124 @@ function refreshIcons() {
   }
 }
 
+const prefersReducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+
+let viewLeaveTimer = null;
+let viewEnterTimer = null;
+let themeTransitionTimer = null;
+
+function setButtonLoading(button, loading) {
+  if (!button) return;
+  button.classList.toggle('is-loading', loading);
+  button.disabled = loading;
+  button.setAttribute('aria-busy', String(Boolean(loading)));
+}
+
+function showToast(message, tone = 'info', duration = 2600) {
+  const region = $('#toastRegion');
+  if (!region || !message) return;
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${tone}`;
+  toast.textContent = message;
+  region.append(toast);
+  requestAnimationFrame(() => toast.classList.add('is-visible'));
+  const dismiss = () => {
+    if (toast.dataset.closing) return;
+    toast.dataset.closing = '1';
+    toast.classList.remove('is-visible');
+    setTimeout(() => toast.remove(), prefersReducedMotion() ? 0 : 180);
+  };
+  toast.addEventListener('click', dismiss);
+  setTimeout(dismiss, duration);
+}
+
+function openDialog(dialog, focusTarget = null) {
+  if (!dialog) return;
+  dialog._returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  clearTimeout(dialog._closeTimer);
+  dialog.classList.remove('is-closing');
+  if (!dialog.open) dialog.showModal();
+  if (focusTarget) requestAnimationFrame(() => focusTarget.focus());
+}
+
+function closeDialog(dialog, onClosed = null) {
+  if (!dialog) return;
+  if (!dialog.open) { onClosed?.(); return; }
+  const finish = () => {
+    clearTimeout(dialog._closeTimer);
+    dialog.classList.remove('is-closing');
+    if (dialog.open) dialog.close();
+    const prev = dialog._returnFocus;
+    dialog._returnFocus = null;
+    if (prev && prev.isConnected) requestAnimationFrame(() => prev.focus());
+    onClosed?.();
+  };
+  if (prefersReducedMotion()) {
+    finish();
+    return;
+  }
+  if (dialog.classList.contains('is-closing')) return;
+  dialog.classList.add('is-closing');
+  dialog._closeTimer = setTimeout(finish, 145);
+}
+
+function closeMoreActionsMenu(restoreFocus = false) {
+  const menu = $('#moreActionsMenu');
+  const button = $('#moreActionsButton');
+  if (!menu) return;
+  const wasOpen = menu.classList.contains('active');
+  menu.classList.remove('active');
+  button?.setAttribute('aria-expanded', 'false');
+  if (restoreFocus && wasOpen) button?.focus();
+}
+
+function openMoreActionsMenu() {
+  const menu = $('#moreActionsMenu');
+  const button = $('#moreActionsButton');
+  if (!menu || !button) return;
+  const rect = button.getBoundingClientRect();
+  if (menu.parentElement !== document.body) document.body.append(menu);
+  menu.classList.add('portal-menu');
+  menu.style.top = `${Math.round(rect.bottom + 6)}px`;
+  menu.style.right = `${Math.max(12, Math.round(window.innerWidth - rect.right))}px`;
+  menu.style.left = 'auto';
+  menu.style.transform = '';
+  requestAnimationFrame(() => {
+    menu.classList.add('active');
+    button.setAttribute('aria-expanded', 'true');
+  });
+}
+
 function showView(name) {
+  closeMoreActionsMenu();
+  const nextView = $(`#${name}View`);
+  const prevView = $('.view.active');
   state.currentView = name;
   api.setCurrentView?.(name);
-  $$('.view').forEach(view => view.classList.toggle('active', view.id === `${name}View`));
   $$('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.view === name));
+
+  clearTimeout(viewLeaveTimer);
+  clearTimeout(viewEnterTimer);
+  $$('.view.view-leaving, .view.view-entering').forEach(v => v.classList.remove('view-leaving', 'view-entering'));
+
+  if (!nextView || prevView === nextView || prefersReducedMotion()) {
+    $$('.view').forEach(view => view.classList.toggle('active', view === nextView));
+    refreshIcons();
+    return;
+  }
+
+  $$('.view').forEach(view => {
+    if (view !== nextView) view.classList.remove('active');
+  });
+  if (prevView) prevView.classList.add('view-leaving');
+  nextView.classList.add('active', 'view-entering');
+
+  viewLeaveTimer = setTimeout(() => {
+    prevView?.classList.remove('view-leaving');
+  }, 130);
+  viewEnterTimer = setTimeout(() => {
+    nextView.classList.remove('view-entering');
+  }, 300);
   refreshIcons();
 }
 
@@ -76,13 +189,25 @@ function confirmAction({ title, message, confirmLabel = '确定', danger = true,
   return new Promise(resolve => {
     const dialog = $('#confirmDialog');
     const accept = $('#confirmAcceptButton');
-    const cancel = () => { cleanup(); dialog.close(); resolve(false); };
-    const approve = () => { cleanup(); dialog.close(); resolve(true); };
+    const cancelBtn = $('#confirmCancelButton');
+    const closeBtn = $('#confirmCloseButton');
+    let settled = false;
+    const finish = result => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      closeDialog(dialog, () => resolve(result));
+    };
+    const cancel = () => finish(false);
+    const approve = () => finish(true);
+    const onCancelEvent = event => { event.preventDefault(); cancel(); };
+    const onBackdropClick = event => { if (event.target === dialog) cancel(); };
     const cleanup = () => {
       accept.removeEventListener('click', approve);
-      $('#confirmCancelButton').removeEventListener('click', cancel);
-      $('#confirmCloseButton').removeEventListener('click', cancel);
-      dialog.removeEventListener('cancel', cancel);
+      cancelBtn.removeEventListener('click', cancel);
+      closeBtn.removeEventListener('click', cancel);
+      dialog.removeEventListener('cancel', onCancelEvent);
+      dialog.removeEventListener('click', onBackdropClick);
     };
     $('#confirmKicker').textContent = kicker;
     $('#confirmTitle').textContent = title;
@@ -90,10 +215,11 @@ function confirmAction({ title, message, confirmLabel = '确定', danger = true,
     accept.textContent = confirmLabel;
     accept.classList.toggle('is-danger', danger);
     accept.addEventListener('click', approve);
-    $('#confirmCancelButton').addEventListener('click', cancel);
-    $('#confirmCloseButton').addEventListener('click', cancel);
-    dialog.addEventListener('cancel', cancel, { once: true });
-    dialog.showModal();
+    cancelBtn.addEventListener('click', cancel);
+    closeBtn.addEventListener('click', cancel);
+    dialog.addEventListener('cancel', onCancelEvent);
+    dialog.addEventListener('click', onBackdropClick);
+    openDialog(dialog, danger ? cancelBtn : accept);
     refreshIcons();
   });
 }
@@ -188,11 +314,11 @@ function savePreferences() {
 function applyPreferences() {
   const root = document.documentElement;
   const fonts = {
-    interfaceHandwritten: '"Medieval Sharp", KaiTi, STKaiti, "Microsoft YaHei", cursive',
-    mixed: '"Segoe UI", Inter, "Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
-    system: '"Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
+    interfaceHandwritten: '"Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
+    mixed: '"Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
+    system: '"Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
     serif: 'Georgia, "Times New Roman", "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif',
-    rounded: '"Arial Rounded MT Bold", Nunito, "Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
+    rounded: '"Arial Rounded MT Bold", "Segoe UI Variable Text", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
     handwritten: '"Segoe Print", "Comic Sans MS", KaiTi, STKaiti, cursive',
     monospace: 'Consolas, "Cascadia Mono", "Microsoft YaHei UI", "Microsoft YaHei", monospace'
   };
@@ -483,9 +609,8 @@ function openMemoDialog(memo = null) {
   $('#memoPinnedInput').checked = memo ? Boolean(memo.pinned) : false;
   syncLongTermOptions();
   $('#memoDialogTitle').textContent = memo ? '编辑备忘' : '新建备忘';
-  $('#memoDialog').showModal();
+  openDialog($('#memoDialog'), $('#memoTitleInput'));
   refreshIcons();
-  $('#memoTitleInput').focus();
 }
 
 async function saveMemoFromDialog(event) {
@@ -500,12 +625,12 @@ async function saveMemoFromDialog(event) {
     pinned: $('#memoPinnedInput').checked
   };
   if (!payload.title && !payload.content.trim()) {
-    $('#memoDialog').close();
+    closeDialog($('#memoDialog'));
     return;
   }
   if (id) payload.id = Number(id);
   await api.saveMemo(payload);
-  $('#memoDialog').close();
+  closeDialog($('#memoDialog'));
   await loadMemos();
 }
 
@@ -725,7 +850,7 @@ function updateFavoriteButton() {
 async function openRandomNote(favoritesOnly = false) {
   const note = await api.getRandomNote(favoritesOnly);
   if (!note) {
-    window.alert(favoritesOnly ? '还没有收藏的日志。' : '还没有可以随机阅读的日志。');
+    showToast(favoritesOnly ? '还没有收藏的日志。' : '还没有可以随机阅读的日志。', 'info');
     return;
   }
   state.currentYear = Number(note.note_date.slice(0, 4));
@@ -793,8 +918,9 @@ async function renderNoteLinkResults(query = '') {
   const container = $('#noteLinkResults');
   container.innerHTML = notes.length ? notes.map(note => `<button type="button" class="note-link-result" data-title="${escapeHtml(note.title)}"><span>${escapeHtml(note.title)}</span><small>${note.note_date}</small></button>`).join('') : '<p class="note-link-empty">没有匹配的日志标题。</p>';
   $$('.note-link-result').forEach(button => button.addEventListener('click', () => {
-    $('#noteLinkDialog').close();
-    requestAnimationFrame(() => insertNoteLink(button.dataset.title));
+    closeDialog($('#noteLinkDialog'), () => {
+      requestAnimationFrame(() => insertNoteLink(button.dataset.title));
+    });
   }));
 }
 
@@ -803,14 +929,13 @@ function openNoteLinkDialog() {
   noteLinkRange = selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
   $('#noteLinkSearch').value = '';
   renderNoteLinkResults();
-  $('#noteLinkDialog').showModal();
-  $('#noteLinkSearch').focus();
+  openDialog($('#noteLinkDialog'), $('#noteLinkSearch'));
 }
 
 async function openHistoryDialog() {
   const history = await api.listNoteHistory(state.currentDate);
   const container = $('#historyResults');
-  container.innerHTML = history.length ? history.map(item => `<article class="history-item"><div><strong>${escapeHtml(item.title || '无标题日志')}</strong><small>${new Date(item.snapshot_at).toLocaleString()}</small><p>${escapeHtml(stripHtml(item.content).slice(0, 120) || '空白版本')}</p></div><button type="button" class="secondary-button restore-history" data-id="${item.id}">恢复</button></article>`).join('') : '<p class="note-link-empty">暂时没有历史版本。</p>';
+  container.innerHTML = history.length ? history.map(item => `<article class="history-item"><div><strong>${escapeHtml(item.title || '无标题日志')}</strong><small>${new Date(item.snapshot_at).toLocaleString()}</small><p>${escapeHtml(stripHtml(item.content).slice(0, 120) || '空白版本')}</p></div><button type="button" class="secondary-button btn-sm restore-history" data-id="${item.id}">恢复</button></article>`).join('') : '<p class="note-link-empty">暂时没有历史版本。</p>';
   $$('.restore-history').forEach(button => button.addEventListener('click', async () => {
     const restored = await api.restoreNoteHistory(Number(button.dataset.id));
     if (!restored) return;
@@ -818,9 +943,10 @@ async function openHistoryDialog() {
     $('#noteContent').innerHTML = restored.content;
     $('#moodSelect').value = restored.mood;
     state.currentFavorite = Boolean(restored.is_favorite);
-    updateFavoriteButton(); setEditorMode(true); setDirty(true); $('#historyDialog').close();
+    updateFavoriteButton(); setEditorMode(true); setDirty(true); closeDialog($('#historyDialog'));
+    showToast('已恢复所选历史版本', 'success');
   }));
-  $('#historyDialog').showModal();
+  openDialog($('#historyDialog'));
   refreshIcons();
 }
 
@@ -869,7 +995,7 @@ function clampStickerToPaper(sticker) {
 
 function renderPlacedStickers() {
   syncStickerLayerSize();
-  $('#stickerLayer').innerHTML = state.stickers.map(sticker => `<img class="placed-sticker ${state.selectedSticker === sticker.id ? 'selected' : ''}" data-id="${sticker.id}" src="${stickerSrc(sticker.asset)}" alt="${stickerLabel(sticker.asset)}贴纸" draggable="false" style="left:${sticker.x}px;top:${sticker.y}px;z-index:${sticker.z_index};opacity:${sticker.opacity ?? 1};transform:rotate(${sticker.rotation}deg) scale(${sticker.scale})">`).join('');
+  $('#stickerLayer').innerHTML = state.stickers.map(sticker => `<img class="placed-sticker ${state.selectedSticker === sticker.id ? 'selected' : ''}" data-id="${sticker.id}" src="${stickerSrc(sticker.asset)}" alt="${stickerLabel(sticker.asset)}贴纸" draggable="false" style="left:${sticker.x}px;top:${sticker.y}px;z-index:${sticker.z_index};opacity:${sticker.opacity ?? 1};--sticker-rot:${sticker.rotation}deg;--sticker-scale:${sticker.scale}">`).join('');
   $$('.placed-sticker').forEach(bindStickerDrag);
   updateStickerControls();
 }
@@ -880,22 +1006,42 @@ function bindStickerDrag(element) {
     event.preventDefault();
     state.selectedSticker = element.dataset.id;
     const sticker = state.stickers.find(item => item.id === state.selectedSticker);
+    if (!sticker) return;
     const startX = event.clientX;
     const startY = event.clientY;
     const originX = sticker.x;
     const originY = sticker.y;
+    let moved = false;
     element.setPointerCapture(event.pointerId);
+    element.classList.remove('is-settling');
+    element.classList.add('is-dragging');
     $$('.placed-sticker').forEach(item => item.classList.toggle('selected', item === element));
     updateStickerControls();
+    const finishDrag = () => {
+      element.onpointermove = null;
+      element.onpointerup = null;
+      element.onpointercancel = null;
+      element.style.left = `${sticker.x}px`;
+      element.style.top = `${sticker.y}px`;
+      element.style.setProperty('--drag-dx', '0px');
+      element.style.setProperty('--drag-dy', '0px');
+      element.classList.remove('is-dragging');
+      if (moved && !prefersReducedMotion()) {
+        element.classList.add('is-settling');
+        setTimeout(() => element.classList.remove('is-settling'), 200);
+      }
+    };
     element.onpointermove = move => {
+      moved = true;
       sticker.x = originX + move.clientX - startX;
       sticker.y = originY + move.clientY - startY;
       clampStickerToPaper(sticker);
-      element.style.left = `${sticker.x}px`;
-      element.style.top = `${sticker.y}px`;
+      element.style.setProperty('--drag-dx', `${sticker.x - originX}px`);
+      element.style.setProperty('--drag-dy', `${sticker.y - originY}px`);
       setDirty(true);
     };
-    element.onpointerup = () => { element.onpointermove = null; element.onpointerup = null; };
+    element.onpointerup = finishDrag;
+    element.onpointercancel = finishDrag;
   });
 }
 
@@ -996,7 +1142,7 @@ async function saveCurrentNote() {
     $('#saveStatus').textContent = '所有内容已保存';
   } catch (err) {
     console.error('保存日志失败', err);
-    alert('保存失败：' + err.message);
+    showToast(`保存失败：${err.message}`, 'error', 3800);
   } finally {
     isSaving = false;
   }
@@ -1012,13 +1158,13 @@ function openYearDialog(year = null) {
   state.pendingYearTitleImage = selected?.cover_title_image || '';
   updateYearCoverPreview();
   updateYearTitleImagePreview();
-  $('#yearDialog').showModal();
+  openDialog($('#yearDialog'), $('#yearTitleInput'));
 }
 
 function updateYearCoverPreview() {
   const preview = $('#yearCoverPreview');
-  const image = state.pendingYearCover || '../Angelina/BackGround/01.jpg'
-  preview.classList.toggle('has-image');
+  const image = state.pendingYearCover || '../Angelina/BackGround/01.jpg';
+  preview.classList.add('has-image');
   preview.style.backgroundImage = `url("${image}")`;
   preview.innerHTML = '';
   $('#removeYearCover').disabled = !state.pendingYearCover;
@@ -1040,18 +1186,20 @@ function openTagDialog() {
     $$('.color-choice').forEach(item => item.classList.remove('active'));
     choice.classList.add('active');
   }));
-  $('#tagDialog').showModal();
-  $('#tagNameInput').focus();
+  openDialog($('#tagDialog'), $('#tagNameInput'));
 }
 
 function bindEvents() {
   // 全局指针抬起：终止所有贴纸拖拽，窗口失焦拖拽不会残留
   document.addEventListener('pointerup', () => {
     $$('.placed-sticker').forEach(el => {
+      if (el.classList.contains('is-dragging')) el.onpointerup?.();
       el.onpointermove = null;
       el.onpointerup = null;
-    })
-  })
+      el.onpointercancel = null;
+      el.classList.remove('is-dragging');
+    });
+  });
 
   document.addEventListener('pointerdown', event => {
     if (event.target.closest('.placed-sticker, #stickerControls')) return;
@@ -1124,24 +1272,15 @@ function bindEvents() {
   });
   $('#moreActionsButton').addEventListener('click', () => {
     const menu = $('#moreActionsMenu');
-    const button = $('#moreActionsButton');
-    const opening = !menu.classList.contains('active');
-    if (opening) {
-      const rect = button.getBoundingClientRect();
-      document.body.append(menu);
-      menu.style.top = `${rect.bottom + 8}px`;
-      menu.style.left = `${rect.right}px`;
-      menu.style.right = 'auto';
-      menu.style.transform = 'translateX(-100%) translateY(-8px)';
-      menu.classList.add('portal-menu', 'active');
-    } else {
-      menu.classList.remove('active');
-    }
+    if (!menu.classList.contains('active')) openMoreActionsMenu();
+    else closeMoreActionsMenu();
   });
   $('#exportNotePdfButton').addEventListener('click', async () => {
     if (!state.currentDate) return;
     await saveCurrentNote();
-    $('#moreActionsMenu').classList.remove('active');
+    closeMoreActionsMenu();
+    const btn = $('#exportNotePdfButton');
+    setButtonLoading(btn, true);
     try {
       const filePath = await api.exportNotePdf({
         note_date: state.currentDate,
@@ -1150,34 +1289,46 @@ function bindEvents() {
         mood: $('#moodSelect').value,
         stickers: state.stickers
       });
-      if (filePath) $('#editorSaveHint').textContent = 'PDF 已导出';
+      if (filePath) {
+        $('#editorSaveHint').textContent = 'PDF 已导出';
+        showToast('PDF 导出成功', 'success');
+      }
     } catch (error) {
-      window.alert(`导出 PDF 失败：${error.message}`);
+      showToast(`导出 PDF 失败：${error.message}`, 'error', 3800);
+    } finally {
+      setButtonLoading(btn, false);
     }
   });
   document.addEventListener('click', (event) => {
     const menu = $('#moreActionsMenu');
     const button = $('#moreActionsButton');
-    if (menu && button && !menu.contains(event.target) && !button.contains(event.target)) {
-      menu.classList.remove('active');
+    if (menu && button && menu.classList.contains('active') && !menu.contains(event.target) && !button.contains(event.target)) {
+      closeMoreActionsMenu();
     }
   });
-  window.addEventListener('resize', () => $('#moreActionsMenu')?.classList.remove('active'));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && $('#moreActionsMenu')?.classList.contains('active')) {
+      event.preventDefault();
+      closeMoreActionsMenu(true);
+    }
+  });
+  window.addEventListener('resize', () => closeMoreActionsMenu());
   $('#deleteNoteButton').addEventListener('click', async () => {
     if (!state.currentDate) return;
-    if (!await confirmAction({ title: '删除这篇日志？', message: '这篇日志、标签关联和贴纸将被永久移除。', confirmLabel: '删除日志' })) return;
-    $('#moreActionsMenu').classList.remove('active');
+    closeMoreActionsMenu();
+    if (!await confirmAction({ title: '删除这篇日志？', message: '这篇日志、标签关联和贴纸将移入回收站保留 30 天。', confirmLabel: '删除日志' })) return;
     await api.deleteNote(state.currentDate);
     const year = Number(state.currentDate.slice(0, 4));
     state.currentDate = null;
     await openYearOverview(year);
+    showToast('日志已移入回收站', 'info');
   });
   $('#editNoteButton').addEventListener('click', () => {
     setEditorMode(true);
     $('#noteContent').focus();
   });
   $('#exitEditButton').addEventListener('click', async () => {
-    $('#moreActionsMenu').classList.remove('active');
+    closeMoreActionsMenu();
     await saveCurrentNote();
     setEditorMode(false);
   });
@@ -1225,7 +1376,7 @@ function bindEvents() {
       $$('#noteContent img').forEach(image => image.classList.remove('inline-image-selected'));
     }
   });
-  $('#noteHistoryButton').addEventListener('click', openHistoryDialog);
+  $('#noteHistoryButton').addEventListener('click', () => { closeMoreActionsMenu(); openHistoryDialog(); });
   $('#noteScroll').addEventListener('dragover', event => {
     const stickerAsset = event.dataTransfer.types.includes('text/x-angelina-sticker');
     if (!state.editing || !stickerAsset) return;
@@ -1298,7 +1449,7 @@ function bindEvents() {
       if (inserted) { inserted.classList.add('movable-image'); inserted.draggable = true; }
       setDirty(true);
     } catch (error) {
-      window.alert(`图片插入失败：${error.message}`);
+      showToast(`图片插入失败：${error.message}`, 'error', 3800);
     }
   });
   // 格式工具栏
@@ -1380,6 +1531,12 @@ function bindEvents() {
   $('#lineHeightSetting').addEventListener('input', event => { state.preferences.lineHeight = Number(event.target.value); savePreferences(); });
   $('#collapsedSidebarSetting').addEventListener('change', event => { state.preferences.collapsedSidebar = event.target.checked; savePreferences(); });
   $$('#themeSetting [data-theme]').forEach(button => button.addEventListener('click', () => {
+    if (state.preferences.theme === button.dataset.theme) return;
+    if (!prefersReducedMotion()) {
+      document.documentElement.classList.add('theme-transitioning');
+      clearTimeout(themeTransitionTimer);
+      themeTransitionTimer = setTimeout(() => document.documentElement.classList.remove('theme-transitioning'), 210);
+    }
     state.preferences.theme = button.dataset.theme;
     savePreferences();
   }));
@@ -1398,15 +1555,24 @@ function bindEvents() {
   $('#refreshFavorites').addEventListener('click', loadFavorites);
   $('#refreshTrash').addEventListener('click', loadTrash);
   $('#exportDataButton').addEventListener('click', async () => {
+    const btn = $('#exportDataButton');
+    setButtonLoading(btn, true);
     try {
       const filePath = await api.exportData();
-      if (filePath) $('#backupStatus').textContent = `备份已导出：${filePath}`;
+      if (filePath) {
+        $('#backupStatus').textContent = `备份已导出：${filePath}`;
+        showToast('数据备份已导出', 'success');
+      }
     } catch (error) {
-      window.alert(`导出失败：${error.message}`);
+      showToast(`导出失败：${error.message}`, 'error', 3800);
+    } finally {
+      setButtonLoading(btn, false);
     }
   });
   $('#importDataButton').addEventListener('click', async () => {
     if (!await confirmAction({ title: '恢复备份？', message: '恢复将替换当前全部年度、日志、标签、收藏和贴纸数据。建议先导出一份备份。', confirmLabel: '恢复备份' })) return;
+    const btn = $('#importDataButton');
+    setButtonLoading(btn, true);
     try {
       const filePath = await api.importData();
       if (!filePath) return;
@@ -1417,34 +1583,33 @@ function bindEvents() {
       renderTagFilters();
       showView('home');
       $('#saveStatus').textContent = '备份恢复完成';
+      showToast('备份已恢复完成', 'success');
     } catch (error) {
-      window.alert(`恢复失败：${error.message}`);
+      showToast(`恢复失败：${error.message}`, 'error', 3800);
+    } finally {
+      setButtonLoading(btn, false);
     }
   });
   // 软件更新检测
   $('#checkUpdateBtn')?.addEventListener('click', () => {
     const button = $('#checkUpdateBtn');
-    button.classList.add('update-checking');
-    button.disabled = true;
-    button.querySelector('span').textContent = '正在检测…';
+    setButtonLoading(button, true);
     $('#updateStatusText').textContent = '正在连接服务器检测版本…';
     api.checkUpdate?.();
   });
   // 接收更新进度回调
-  if(api){
+  if (api) {
     api.onUpdateStatus?.((text) => {
       const statusDom = $('#updateStatusText');
-      if(statusDom) statusDom.textContent = text;
+      if (statusDom) statusDom.textContent = text;
       const button = $('#checkUpdateBtn');
       if (button && !/正在连接|发现新版本|正在下载/.test(text)) {
-        button.classList.remove('update-checking');
-        button.disabled = false;
-        button.querySelector('span').textContent = '检查更新';
+        setButtonLoading(button, false);
       }
     });
     api.onDownloadProgress?.((percent) => {
       const statusDom = $('#updateStatusText');
-      if(statusDom) statusDom.textContent = `下载进度：${percent}%`;
+      if (statusDom) statusDom.textContent = `下载进度：${percent}%`;
     });
   }
   $('#yearForm').addEventListener('submit', async event => {
@@ -1458,9 +1623,10 @@ function bindEvents() {
       cover_image: state.pendingYearCover,
       cover_title_image: state.pendingYearTitleImage
     });
-    $('#yearDialog').close(); await loadYears();
+    closeDialog($('#yearDialog')); await loadYears();
     if (state.currentYear === year && state.currentView === 'yearOverview') await openYearOverview(year);
     else if (state.currentYear === year && state.currentView === 'year') await openYear(year);
+    showToast('年度封面已更新', 'success');
   });
   $('#tagForm').addEventListener('submit', async event => {
     event.preventDefault();
@@ -1468,13 +1634,19 @@ function bindEvents() {
     if (!name) return;
     await api.createTag({ name, color: $('.color-choice.active').dataset.color });
     state.tags = await api.listTags();
-    $('#tagDialog').close(); renderTagFilters();
+    closeDialog($('#tagDialog')); renderTagFilters();
     if (state.currentView === 'yearOverview') renderOverviewTags();
     if (state.currentDate) renderNoteTags($$('#noteTags input:checked').map(input => Number(input.value)));
+    showToast(`已创建标签「${name}」`, 'success');
   });
   $$('[data-close-dialog]').forEach(button => button.addEventListener('click', () => {
-    $(`#${button.dataset.closeDialog}`).close();
+    closeDialog($(`#${button.dataset.closeDialog}`));
   }));
+  // 非确认弹窗：统一处理 Esc 与背景点击的平滑关闭
+  $$('dialog:not(#confirmDialog)').forEach(dialog => {
+    dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog(dialog); });
+    dialog.addEventListener('click', event => { if (event.target === dialog) closeDialog(dialog); });
+  });
   // ── 备忘录事件 ──
   $('#addMemoButton').addEventListener('click', () => openMemoDialog());
   $('#memoForm').addEventListener('submit', saveMemoFromDialog);
@@ -1520,9 +1692,11 @@ function updateSelectedSticker(key, value) {
   sticker[key] = value;
   clampStickerToPaper(sticker);
   const element = $(`.placed-sticker[data-id="${sticker.id}"]`);
+  if (!element) return;
   element.style.left = `${sticker.x}px`;
   element.style.top = `${sticker.y}px`;
-  element.style.transform = `rotate(${sticker.rotation}deg) scale(${sticker.scale})`;
+  element.style.setProperty('--sticker-rot', `${sticker.rotation}deg`);
+  element.style.setProperty('--sticker-scale', String(sticker.scale));
   element.style.opacity = sticker.opacity ?? 1;
   setDirty(true);
 }
