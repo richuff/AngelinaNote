@@ -326,8 +326,8 @@ function applyPreferences() {
   root.dataset.font = state.preferences.appFont;
   const customFont = state.customFonts.find(font => `custom:${font.id}` === state.preferences.appFont);
   root.style.setProperty('--app-font', customFont ? `"${customFont.family}", "Microsoft YaHei", sans-serif` : (fonts[state.preferences.appFont] || fonts.mixed));
-  root.style.setProperty('--note-font-size', `${state.preferences.fontSize}px`);
-  root.style.setProperty('--note-line-height', `${state.preferences.lineHeight}px`);
+  root.style.setProperty('--note-font-size', `${state.preferences.fontSize / 16}rem`);
+  root.style.setProperty('--note-line-height', `${state.preferences.lineHeight / 16}rem`);
   $('.app-shell').classList.toggle('sidebar-collapsed', state.preferences.collapsedSidebar);
   $('.app-shell').classList.toggle('compact-calendar', state.preferences.compactCalendar);
   $('#autoSaveSetting').checked = state.preferences.autoSave;
@@ -1486,7 +1486,7 @@ function bindEvents() {
     document.execCommand('fontSize', false, '7');
     $$('#noteContent font[size="7"]').forEach(font => {
       font.removeAttribute('size');
-      font.style.fontSize = `${pixels}px`;
+      font.style.fontSize = `${pixels / 16}rem`;
     });
     event.target.value = '';
     setDirty(true);
